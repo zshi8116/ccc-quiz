@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>所有ccc，3、2、1，开始吟唱</title>
+<style>
+  :root{
+    --bg:#17100a;
+    --bg2:#241708;
+    --card:#22160d;
+    --card2:#2b1c10;
+    --gold:#FFC46B;
+    --gold-dim:#c9973f;
+    --gold-soft:rgba(255,196,107,.14);
+    --text:#f5e9d6;
+    --muted:#c9b294;
+    --muted2:#9a8468;
+    --line:rgba(255,196,107,.22);
+    --good:#8fd18a;
+    --bad:#ff9a8a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(255,196,107,.16), transparent 60%),
+      radial-gradient(700px 400px at 85% 110%, rgba(255,150,60,.08), transparent 60%),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 42%, #120b06 100%);
+    color:var(--text);
+    font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:28px 18px 0}
+  /* header */
+  .topline{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:18px}
+  .topline::before,.topline::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+  .kicker{text-align:center;color:var(--gold);letter-spacing:.35em;font-size:12px;text-indent:.35em}
+  h1{
+    text-align:center;margin:14px 0 8px;font-size:clamp(28px,7vw,42px);line-height:1.25;font-weight:700;letter-spacing:.02em;
+    text-shadow:0 0 28px rgba(255,196,107,.25);
+  }
+  h1 .num{color:var(--gold);font-variant-numeric:tabular-nums}
+  .sub{text-align:center;color:var(--muted);font-size:15px;line-height:1.7;margin:0}
+  .sub b{color:var(--text);font-weight:600}
+
+  /* views */
+  .view{display:none}
+  .view.active{display:block;animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .view.active{animation:none} }
+
+  /* intro */
+  .intro-card{
+    margin-top:26px;background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px 24px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,196,107,.08);
+  }
+  .intro-card p{margin:0 0 14px;line-height:1.9;color:#e8dcc4;font-size:16px}
+  .intro-card p:last-of-type{margin-bottom:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+  .pill{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;background:rgba(0,0,0,.18)}
+  .pill strong{color:var(--gold);font-weight:600}
+
+  .btn{
+    appearance:none;border:1px solid rgba(255,196,107,.5);cursor:pointer;
+    background:linear-gradient(180deg,#ffd88f,var(--gold));color:#2a1a05;
+    font-family:inherit;font-weight:700;letter-spacing:.06em;
+    border-radius:999px;padding:14px 28px;font-size:16px;min-height:52px;
+    box-shadow:0 8px 24px rgba(255,196,107,.22);
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s;
+    width:100%;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:transparent;color:var(--gold);box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+  /* progress */
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 10px}
+  .progress-head .cur{font-size:15px;color:var(--text)}
+  .progress-head .cur strong{color:var(--gold);font-size:20px}
+  .progress-head .score-mini{font-size:13px;color:var(--muted2)}
+  .bar{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:999px;transition:width .4s ease;box-shadow:0 0 12px rgba(255,196,107,.6)}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.06)}
+  .dots span.done{background:var(--gold);border-color:var(--gold)}
+  .dots span.wrong{background:#8a4a3a;border-color:#8a4a3a}
+  .dots span.now{outline:2px solid rgba(255,196,107,.45);outline-offset:2px}
+
+  /* question card */
+  .qcard{
+    margin-top:18px;background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px 20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .qtag{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--gold);border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:var(--gold-soft)}
+  .qtext{font-size:clamp(20px,5.2vw,25px);line-height:1.65;margin:16px 0 6px;font-weight:600}
+  .qtext .blank{color:var(--gold);letter-spacing:.08em;border-bottom:2px solid rgba(255,196,107,.5);padding:0 4px}
+  .qhint{color:var(--muted2);font-size:13px;line-height:1.6;margin:0 0 4px}
+  .options{display:grid;gap:10px;margin-top:18px}
+  .opt{
+    appearance:none;text-align:left;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.03);color:var(--text);
+    border:1px solid rgba(255,255,255,.10);border-radius:14px;
+    padding:15px 16px;font-size:17px;line-height:1.5;min-height:56px;
+    display:flex;align-items:center;gap:12px;width:100%;
+    transition:border-color .15s, background .15s, transform .12s;
+  }
+  .opt .letter{
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--line);color:var(--gold);font-size:13px;font-family:Georgia,serif;
+  }
+  .opt:hover{border-color:rgba(255,196,107,.45)}
+  .opt:active{transform:scale(.99)}
+  .opt.correct{border-color:rgba(143,209,138,.7);background:rgba(143,209,138,.10)}
+  .opt.correct .letter{border-color:rgba(143,209,138,.7);color:var(--good)}
+  .opt.wrong{border-color:rgba(255,154,138,.65);background:rgba(255,154,138,.09)}
+  .opt.wrong .letter{border-color:rgba(255,154,138,.65);color:var(--bad)}
+  .opt.dim{opacity:.55}
+  .opt:disabled{cursor:default}
+
+  .feedback{display:none;margin-top:18px;border-radius:14px;padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+  .feedback.show{display:block;animation:fade .3s ease both}
+  .feedback .verdict{font-size:17px;font-weight:700;margin:0 0 6px}
+  .feedback.good .verdict{color:var(--good)}
+  .feedback.bad .verdict{color:var(--bad)}
+  .feedback .ans{color:var(--muted);font-size:14px;margin:0 0 6px;line-height:1.7}
+  .feedback .ans strong{color:var(--gold)}
+  .feedback .exp{color:#e2d3b3;font-size:15px;line-height:1.85;margin:0}
+  .next-wrap{margin-top:16px;display:none}
+  .next-wrap.show{display:block}
+
+  /* result */
+  .result-card{
+    margin-top:26px;text-align:center;background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:34px 22px 28px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .score-big{font-size:64px;line-height:1;font-weight:700;color:var(--gold);text-shadow:0 0 34px rgba(255,196,107,.35)}
+  .score-big small{font-size:26px;color:var(--muted)}
+  .score-label{color:var(--muted2);letter-spacing:.25em;font-size:12px;margin-top:10px}
+  .verdict-big{font-size:clamp(20px,5.5vw,26px);line-height:1.6;margin:20px 0 8px;font-weight:700}
+  .result-sub{color:var(--muted);line-height:1.8;font-size:15px;margin:0 0 24px}
+  .breakdown{display:grid;gap:8px;text-align:left;margin:0 0 24px}
+  .breakdown .row{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.6}
+  .breakdown .mark{flex:0 0 auto;font-weight:700}
+  .breakdown .row.ok .mark{color:var(--good)}
+  .breakdown .row.no .mark{color:var(--bad)}
+  .breakdown .row span{color:#ddd0b6}
+  .breakdown .row em{font-style:normal;color:var(--muted2);display:block;font-size:13px}
+
+  footer{padding:28px 18px 34px;text-align:center}
+  footer .line{width:44px;height:1px;background:var(--line);margin:0 auto 14px}
+  footer p{margin:0;color:var(--muted2);font-size:14px;letter-spacing:.12em;line-height:1.8}
+  footer p strong{color:var(--gold);font-weight:600}
+
+  @media (max-width:420px){
+    .wrap{padding-left:14px;padding-right:14px}
+    .qcard,.intro-card,.result-card{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><span class="dot" aria-hidden="true"></span></div>
+  <p class="kicker">名 言 吟 唱 · 小 测</p>
+  <h1>所有ccc，<span class="num">3、2、1</span>，<br>开始吟唱</h1>
+  <p class="sub"><b>coke老师</b> × <b>聪明羊羊</b> &nbsp;·&nbsp; 那些直播里说过的话，你还记得几句？</p>
+
+  <!-- INTRO -->
+  <section id="view-intro" class="view active" aria-label="开始">
+    <div class="intro-card">
+      <p>粉丝吟唱环节，十道题。有填空、有判断、也有章节出处——有真名言，也有混进来的假句子，你能分辨吗？</p>
+      <p>答完立刻对答案，看看这 496 天，你到底记住了多少。</p>
+      <div class="meta-row">
+        <span class="pill"><strong>10</strong> 道题</span>
+        <span class="pill">填空 · 判断 · 章节</span>
+        <span class="pill">答完即时讲解</span>
+      </div>
+      <button class="btn" id="btn-start" type="button">开始吟唱 →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="view" aria-label="答题">
+    <div class="progress-head">
+      <div class="cur">第 <strong id="cur-num">1</strong> / 10 题</div>
+      <div class="score-mini" id="score-mini">已答对 0 题</div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+
+    <div class="qcard">
+      <span class="qtag" id="q-tag">填空</span>
+      <p class="qtext" id="q-text"></p>
+      <p class="qhint" id="q-hint"></p>
+      <div class="options" id="options"></div>
+
+      <div class="feedback" id="feedback" role="status">
+        <p class="verdict" id="fb-verdict"></p>
+        <p class="ans" id="fb-ans"></p>
+        <p class="exp" id="fb-exp"></p>
+      </div>
+      <div class="next-wrap" id="next-wrap">
+        <button class="btn" id="btn-next" type="button">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" class="view" aria-label="结果">
+    <div class="result-card">
+      <div class="score-big"><span id="final-score">0</span><small> / 10</small></div>
+      <div class="score-label">吟 唱 成 绩</div>
+      <p class="verdict-big" id="final-verdict"></p>
+      <p class="result-sub" id="final-sub"></p>
+      <div class="breakdown" id="breakdown"></div>
+      <button class="btn" id="btn-replay" type="button">再吟唱一遍 ↺</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="line"></div>
+    <p><strong>496 天</strong>，从心动，到遗憾。</p>
+  </footer>
+</div>
+
+<script>
+var QUESTIONS = [
+  {
+    tag: "填空 · 定名",
+    text: "「你也是 c 是吧，那我们岂不就是<span class='blank'>＿＿＿</span>」",
+    hint: "把横线处补完整。",
+    options: ["cc", "ccc", "ccc 组合", "双 c 组合"],
+    answer: 1,
+    answerText: "ccc",
+    exp: "定名时刻他说的原话，组合名 ccc 的由来。"
+  },
+  {
+    tag: "填空",
+    text: "「我想天天唱<span class='blank'>＿＿＿</span>」",
+    hint: "把横线处补完整。",
+    options: ["心跳", "VIBE", "天天", "天天向上"],
+    answer: 2,
+    answerText: "天天",
+    exp: "他说的，《天天》是她每场直播结束前必放的歌。"
+  },
+  {
+    tag: "填空",
+    text: "「小火车嘟嘟开，开到<span class='blank'>＿＿＿</span>家」",
+    hint: "把横线处补完整。",
+    options: ["coke 老师", "蜜柚姐姐", "羊羊", "小蒋"],
+    answer: 1,
+    answerText: "蜜柚姐姐",
+    exp: ""
+  },
+  {
+    tag: "判断",
+    text: "「谢谢宝宝」是他们直播时说过的话吗？",
+    hint: "判断对错，选「是」或「不是」。",
+    options: ["是", "不是"],
+    answer: 1,
+    answerText: "不是",
+    exp: "这句不存在，是之前一份草稿编造的，Xiao 已确认。"
+  },
+  {
+    tag: "判断",
+    text: "「蜜柚在哭泣，co 给不了安慰」是说她真的哭了吗？",
+    hint: "判断对错，选「是」或「不是」。",
+    options: ["是", "不是"],
+    answer: 1,
+    answerText: "不是",
+    exp: "这句是粉丝把两人代表歌《心跳》的歌词改编成的玩笑梗，她没有真的哭。"
+  },
+  {
+    tag: "章节出处",
+    text: "「我让你知道什么叫做湖南往事」是哪个章节名字的出处？",
+    hint: "选出对应的章节。",
+    options: ["深圳往事", "成都往事", "湖南往事", "日常"],
+    answer: 2,
+    answerText: "湖南往事",
+    exp: ""
+  },
+  {
+    tag: "章节出处",
+    text: "「一个亿点赞别走」「今天 10 万加我必须帮你破了」出自哪段时期的直播？",
+    hint: "选出对应的时期。",
+    options: ["深圳见面时期", "初遇连麦时期", "成都见面时期", "湖南时期长沙同框直播"],
+    answer: 3,
+    answerText: "湖南时期长沙同框直播",
+    exp: "那次是她自己的直播间第一次上十万加。"
+  },
+  {
+    tag: "填空",
+    text: "「活着就是为了爽，柚不是为了得个<span class='blank'>＿＿＿</span>」",
+    hint: "把横线处补完整，只填一个字。",
+    options: ["羊", "蒋", "c", "柚"],
+    answer: 1,
+    answerText: "蒋",
+    exp: ""
+  },
+  {
+    tag: "判断",
+    text: "「接下来两天连麦连到我要叫公主大人」和最后一章的「公主殿下」惩罚是同一件事吗？",
+    hint: "判断对错，选「是」或「不是」。",
+    options: ["是", "不是"],
+    answer: 1,
+    answerText: "不是",
+    exp: "两条分开记，措辞和语境都不同。"
+  },
+  {
+    tag: "填空",
+    text: "「过来给我剥虾，剥虾<span class='blank'>＿＿＿</span>」",
+    hint: "把横线处补完整。",
+    options: ["小羊", "小柚", "小蒋", "小 c"],
+    answer: 2,
+    answerText: "小蒋",
+    exp: ""
+  }
+];
+
+var state = { idx: 0, score: 0, answered: false, results: [] };
+var LETTERS = ["A","B","C","D"];
+
+var elIntro = document.getElementById('view-intro');
+var elQuiz = document.getElementById('view-quiz');
+var elResult = document.getElementById('view-result');
+var elCurNum = document.getElementById('cur-num');
+var elScoreMini = document.getElementById('score-mini');
+var elBar = document.getElementById('bar-fill');
+var elDots = document.getElementById('dots');
+var elTag = document.getElementById('q-tag');
+var elText = document.getElementById('q-text');
+var elHint = document.getElementById('q-hint');
+var elOptions = document.getElementById('options');
+var elFeedback = document.getElementById('feedback');
+var elFbVerdict = document.getElementById('fb-verdict');
+var elFbAns = document.getElementById('fb-ans');
+var elFbExp = document.getElementById('fb-exp');
+var elNextWrap = document.getElementById('next-wrap');
+var elNext = document.getElementById('btn-next');
+
+function showView(name){
+  elIntro.classList.toggle('active', name==='intro');
+  elQuiz.classList.toggle('active', name==='quiz');
+  elResult.classList.toggle('active', name==='result');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function renderDots(){
+  elDots.innerHTML = '';
+  for(var i=0;i<QUESTIONS.length;i++){
+    var s = document.createElement('span');
+    if(i < state.results.length){
+      s.className = state.results[i] ? 'done' : 'wrong';
+    }
+    if(i === state.idx && state.results.length === i) s.className += ' now';
+    elDots.appendChild(s);
+  }
+}
+function renderQuestion(){
+  var q = QUESTIONS[state.idx];
+  state.answered = false;
+  elCurNum.textContent = state.idx + 1;
+  elScoreMini.textContent = '已答对 ' + state.score + ' 题';
+  elBar.style.width = ((state.idx) / QUESTIONS.length * 100) + '%';
+  elTag.textContent = q.tag;
+  elText.innerHTML = q.text;
+  elHint.textContent = q.hint || '';
+  elHint.style.display = q.hint ? 'block' : 'none';
+  elOptions.innerHTML = '';
+  q.options.forEach(function(opt, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span></span>';
+    b.querySelector('span:last-child').textContent = opt;
+    b.addEventListener('click', function(){ answer(i); });
+    elOptions.appendChild(b);
+  });
+  elFeedback.className = 'feedback';
+  elFeedback.style.display = 'none';
+  elNextWrap.className = 'next-wrap';
+  elNext.textContent = state.idx === QUESTIONS.length - 1 ? '看成绩 →' : '下一题 →';
+  renderDots();
+}
+function answer(i){
+  if(state.answered) return;
+  state.answered = true;
+  var q = QUESTIONS[state.idx];
+  var correct = i === q.answer;
+  if(correct) state.score++;
+  state.results.push(correct);
+
+  var buttons = elOptions.querySelectorAll('.opt');
+  buttons.forEach(function(b, bi){
+    b.disabled = true;
+    if(bi === q.answer) b.classList.add('correct');
+    else if(bi === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  elBar.style.width = ((state.idx + 1) / QUESTIONS.length * 100) + '%';
+  elScoreMini.textContent = '已答对 ' + state.score + ' 题';
+
+  elFeedback.style.display = 'block';
+  elFeedback.className = 'feedback show ' + (correct ? 'good' : 'bad');
+  elFbVerdict.textContent = correct ? '✓ 吟唱正确' : '✕ 这一句记岔了';
+  elFbAns.innerHTML = '正确答案：<strong></strong>';
+  elFbAns.querySelector('strong').textContent = q.answerText;
+  if(q.exp){
+    elFbExp.textContent = q.exp;
+    elFbExp.style.display = 'block';
+  } else {
+    elFbExp.style.display = 'none';
+  }
+  elNextWrap.className = 'next-wrap show';
+  renderDots();
+}
+function verdictFor(score){
+  if(score === 10) return '全对——这 496 天你一天都没落下';
+  if(score >= 7) return '老粉了，就差一点';
+  if(score >= 4) return '半熟粉，再去重温几遍直播';
+  return '新入坑？从第一章开始补吧';
+}
+function showResult(){
+  document.getElementById('final-score').textContent = state.score;
+  document.getElementById('final-verdict').textContent = verdictFor(state.score);
+  document.getElementById('final-sub').textContent =
+    state.score === 10 ? '十句全中，每一句都对得上号。' :
+    state.score >= 7 ? '大部分都记得，只漏了几句——错的那几题，讲解都写在下面了。' :
+    state.score >= 4 ? '记住了一半，剩下的去把讲解看完，下次就全对了。' :
+    '没关系，名言都是听出来的——先把下面十句的出处看一遍。';
+
+  var bd = document.getElementById('breakdown');
+  bd.innerHTML = '';
+  QUESTIONS.forEach(function(q, i){
+    var row = document.createElement('div');
+    row.className = 'row ' + (state.results[i] ? 'ok' : 'no');
+    var plain = q.text.replace(/<[^>]*>/g,'').replace('＿＿＿','___');
+    row.innerHTML = '<span class="mark">' + (state.results[i] ? '✓' : '✕') + '</span><span></span>';
+    var span = row.querySelector('span:last-child');
+    span.textContent = '第 ' + (i+1) + ' 题 · ' + plain;
+    var em = document.createElement('em');
+    em.textContent = '答案：' + q.answerText + (q.exp ? ' — ' + q.exp : '');
+    span.appendChild(em);
+    bd.appendChild(row);
+  });
+  showView('result');
+}
+function startQuiz(){
+  state = { idx: 0, score: 0, answered: false, results: [] };
+  showView('quiz');
+  renderQuestion();
+}
+
+document.getElementById('btn-start').addEventListener('click', startQuiz);
+document.getElementById('btn-replay').addEventListener('click', startQuiz);
+elNext.addEventListener('click', function(){
+  if(state.idx < QUESTIONS.length - 1){
+    state.idx++;
+    renderQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  } else {
+    showResult();
+  }
+});
+</script>
+</body>
+</html>
